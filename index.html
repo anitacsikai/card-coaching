@@ -532,6 +532,17 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
   <div class="builder-body">
 
     <div class="builder-section">
+      <div class="builder-section-title">Hogyan működik?</div>
+      <p style="font-size:0.85rem;color:var(--dark);line-height:1.7;margin-bottom:1rem;">Alakítsd ki a saját kirakási struktúrádat! Határozd meg a folyamat kereteit: add meg a sorok számát, válaszd ki soronként a lapok mennyiségét, döntsd el, melyik pakliból húzzatok, és azt is, hogy a lapokat látva vagy lefordítva választod ki.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;row-gap:8px;">
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dark);"><span style="font-size:1.2rem;">♀️</span> Női pakli</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dark);"><span style="font-size:1.2rem;">♂️</span> Férfi pakli</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dark);"><span style="font-size:1.2rem;">✨</span> Erőforrás pakli</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dark);"><span style="font-size:1.2rem;">🂠</span> Lefordítva húzza</div>
+        <div style="display:flex;align-items:center;gap:6px;font-size:0.82rem;color:var(--dark);"><span style="font-size:1.2rem;">👁</span> Látva választja</div>
+      </div>
+    </div>
+    <div class="builder-section">
       <div class="builder-section-title">Sorok és paklik</div>
       <div class="builder-row">
         <span class="builder-label">Hány sor legyen?</span>
@@ -1536,11 +1547,11 @@ if('serviceWorker' in navigator){
 </script>
 
 <script>
-const ACCESS_PASSWORD = 'CardCoaching2026!';
+const ACCESS_PASSWORDS = ['CardCoaching2026!', 'vendeg'];
 function checkPassword(){
   const input = document.getElementById('pwInput').value;
   const err = document.getElementById('pwError');
-  if(input === ACCESS_PASSWORD){
+  if(ACCESS_PASSWORDS.includes(input)){
     localStorage.setItem('cc_access_hu','granted');
     document.getElementById('passwordGate').classList.add('hidden');
     err.textContent='';
