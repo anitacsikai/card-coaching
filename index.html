@@ -2,7 +2,7 @@
 <html lang="hu">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
 <title>Card Coaching – Kártyákkal másként</title>
 <link rel="manifest" href="manifest.json">
 <meta name="mobile-web-app-capable" content="yes">
@@ -301,6 +301,24 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
 .pw-input{font-family:'Montserrat',sans-serif;font-size:0.95rem;padding:0.8rem 1rem;border:1.5px solid var(--lavender-mid);border-radius:var(--radius);width:100%;margin-bottom:1rem;text-align:center;color:var(--dark);background:var(--warm-white);}
 .pw-input:focus{outline:none;border-color:var(--plum);}
 .pw-error{color:#c0392b;font-size:0.8rem;margin-bottom:0.8rem;min-height:1.1em;}
+
+/* LIGHTBOX */
+.lightbox-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.92);z-index:1000;align-items:center;justify-content:center;flex-direction:column;}
+.lightbox-overlay.show{display:flex;}
+.lightbox-img{max-width:90vw;max-height:80vh;object-fit:contain;border-radius:var(--radius-lg);box-shadow:0 20px 60px rgba(0,0,0,0.5);}
+.lightbox-close{position:absolute;top:1rem;right:1rem;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,0.15);color:white;border:none;font-size:1.4rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.lightbox-close:hover{background:rgba(255,255,255,0.3);}
+.lightbox-nav{display:flex;gap:1rem;margin-top:1rem;}
+.lightbox-nav button{background:rgba(255,255,255,0.15);color:white;border:none;border-radius:50px;padding:0.5rem 1.2rem;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:0.82rem;}
+.lightbox-nav button:hover{background:rgba(255,255,255,0.3);}
+.lightbox-counter{color:rgba(255,255,255,0.6);font-family:'Montserrat',sans-serif;font-size:0.78rem;margin-top:0.5rem;}
+
+/* ZOOM BUTTONS */
+.zoom-controls{display:flex;flex-direction:column;gap:8px;position:fixed;left:1rem;bottom:5rem;z-index:100;}
+.zoom-btn{width:40px;height:40px;border-radius:50%;background:var(--plum);color:white;border:none;font-size:1.2rem;cursor:pointer;box-shadow:0 4px 12px rgba(109,58,110,0.3);display:flex;align-items:center;justify-content:center;transition:all var(--transition);}
+.zoom-btn:hover{background:var(--plum-dark);transform:scale(1.1);}
+#screen-result .zoom-controls{display:flex;}
+.zoom-controls{display:none;}
 </style>
 </head>
 <body>
@@ -445,6 +463,10 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
     <button class="deck-sel-btn active" onclick="setSpreadDeck('noi',this)">♀️ Női</button>
     <button class="deck-sel-btn" onclick="setSpreadDeck('ferfi',this)">♂️ Férfi</button>
     <button class="deck-sel-btn" onclick="setSpreadDeck('eroforrás',this)">✨ Erőforrás</button>
+  </div>
+  <div class="deck-selector" id="spreadFaceSelector" style="margin-top:0.5rem;">
+    <button class="deck-sel-btn active" id="spreadFaceDown" onclick="setSpreadFace('down',this)" title="Lefordítva húzza">🂠 Lefordítva</button>
+    <button class="deck-sel-btn" id="spreadFaceUp" onclick="setSpreadFace('up',this)" title="Látva választja">👁 Látva</button>
   </div>
   <div class="spreads-grid" id="spreadsGrid"></div>
 </div>
@@ -783,6 +805,12 @@ function selectDeck(deck,el){
   setTimeout(()=>goTo('screen-mode'),180);
 }
 
+let spreadFaceDown=true;
+function setSpreadFace(face,btn){
+  spreadFaceDown=face==='down';
+  document.querySelectorAll('#spreadFaceSelector .deck-sel-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+}
 function setSpreadDeck(deck,btn){
   spreadDeckKey=deck;
   document.querySelectorAll('.deck-sel-btn').forEach(b=>b.classList.remove('active'));
@@ -875,12 +903,24 @@ function startSpread(spread){
   const count=spread.lapszam||spread.positions.length;
   document.getElementById('spreadPickTitle').textContent=spread.name;
   document.getElementById('spreadPickSub').textContent='Válassz '+count+' lefordított lapot';
-  buildSpreadPickGrid(shuffledDeck,deck);
+  if(spreadFaceDown){buildSpreadPickGrid(shuffledDeck,deck);}else{buildSpreadBrowseGrid(shuffledDeck,deck);}
   updateSpreadPickUI(count);
   document.getElementById('spreadPickConfirmBtn').onclick=confirmSpreadPick;
   goTo('screen-spread-pick');
 }
 
+function buildSpreadBrowseGrid(deck_cards,deckKey){
+  const grid=document.getElementById('spreadPickGrid');grid.innerHTML='';
+  grid.style.gridTemplateColumns='repeat(6,1fr)';
+  deck_cards.forEach((c,i)=>{
+    const div=document.createElement('div');div.className='browse-card';div.id='sp-'+i;
+    const img=document.createElement('img');img.src=BASE_URL+c.file;img.alt='';img.loading='lazy';
+    img.onerror=function(){this.outerHTML='<div class="img-placeholder">🖼️</div>';};
+    div.appendChild(img);
+    div.onclick=()=>toggleSpreadPick(i,currentSpread.lapszam||currentSpread.positions.length);
+    grid.appendChild(div);
+  });
+}
 function buildSpreadPickGrid(deck_cards,deckKey){
   const grid=document.getElementById('spreadPickGrid');grid.innerHTML='';
   deck_cards.forEach((c,i)=>{
@@ -900,7 +940,7 @@ function confirmSpreadPick(){
   if(!spreadPickSelected.size)return;
   const chosen=[...spreadPickSelected].map(i=>shuffledDeck[i]);
   const positions=currentSpread.positions;
-  const picked=positions.map((pos,i)=>({card:chosen[i]||chosen[0],pos,faceDown:true}));
+  const picked=positions.map((pos,i)=>({card:chosen[i]||chosen[0],pos,faceDown:spreadFaceDown}));
   lastResultCards=picked;lastResultTitle=currentSpread.name;
   const simpleQs=currentSpread.questions||null;
   showResult(currentSpread.name,'Kattints a kártyákra a megfordításhoz',picked,currentSpread,currentSpreadQuestions,simpleQs);
@@ -1230,8 +1270,25 @@ function makeCardBlock(item,idx){
   const front=document.createElement('div');front.className='flip-face flip-front';
   const img=document.createElement('img');img.src=BASE_URL+item.card.file;img.alt='';
   img.onerror=function(){this.outerHTML='<div class="img-ph-result">🖼️</div>';};
+  img.style.cursor='zoom-in';
   front.appendChild(img);card.appendChild(back);card.appendChild(front);
-  if(item.faceDown)card.onclick=()=>card.classList.toggle('flipped');
+  if(item.faceDown){
+    card.onclick=()=>{
+      if(!card.classList.contains('flipped')){card.classList.add('flipped');}
+      else{
+        const imgs=Array.from(document.querySelectorAll('.flip-front img')).map(i=>i.src);
+        const idx=imgs.indexOf(img.src);
+        openLightbox(img.src,imgs,idx>=0?idx:0);
+      }
+    };
+  } else {
+    img.onclick=(e)=>{
+      e.stopPropagation();
+      const imgs=Array.from(document.querySelectorAll('.flip-front img')).map(i=>i.src);
+      const idx=imgs.indexOf(img.src);
+      openLightbox(img.src,imgs,idx>=0?idx:0);
+    };
+  }
   wrapper.appendChild(card);block.appendChild(wrapper);
   if(item.pos&&item.pos.question){const q=document.createElement('div');q.className='card-question';q.textContent=item.pos.question;block.appendChild(q);}
   return block;
@@ -1535,6 +1592,12 @@ updateRowBuilder();
 <p><strong>Asztali Chrome:</strong> a telepítés <strong>⊕</strong> ikonra kattintva a címsor jobb oldalán.</p>
 <p><strong>iPhone (Safari):</strong> Megosztás → „Főképernyőre" menüponttal adhatod hozzá az eszközödhöz.</p>
 <p>Ezután egyetlen érintéssel elindíthatod, akárcsak egy hagyományos alkalmazást.</p>
+    
+<h3>Online ülések – Képernyőmegosztás</h3>
+<p>A kliens aktívan részt vehet a lapok kiválasztásában ezekkel a módszerekkel:</p>
+<p><strong>Zoom:</strong> Képernyőmegosztás közben kattints a felső sávban a <strong>Remote Control → Give Mouse Control</strong> opcióra, válaszd ki a klienst. Visszavételhez: <strong>Take Back Control</strong>.</p>
+<p><strong>Teams:</strong> Képernyőmegosztás közben kattints a <strong>Give Control</strong> gombra, válaszd ki a klienst. Visszavételhez: <strong>Take Back Control</strong>.</p>
+<p><strong>Google Meet:</strong> Nyisd meg a <strong>remotedesktop.google.com</strong> oldalt, a "Képernyőmegosztás" fülön generálj kódot és add meg a kliensnek. A kliens ugyanezen az oldalon a "Hozzáférés" fülön írja be a kódot. A kód 5 percig érvényes, minden alkalomra újat kell generálni.</p>
     <button class="modal-close" onclick="document.getElementById('helpModal').classList.remove('show')">Bezárás</button>
   </div>
 </div>
@@ -1565,6 +1628,89 @@ document.getElementById('pwInput').addEventListener('keydown', function(e){
 if(localStorage.getItem('cc_access_hu') === 'granted'){
   document.getElementById('passwordGate').classList.add('hidden');
 }
+</script>
+
+
+<!-- LIGHTBOX -->
+<div class="lightbox-overlay" id="lightbox" onclick="if(event.target===this)closeLightbox()">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+  <div class="lightbox-nav">
+    <button onclick="lightboxNav(-1)">← Előző</button>
+    <button onclick="lightboxNav(1)">Következő →</button>
+  </div>
+</div>
+
+<!-- ZOOM CONTROLS -->
+<div class="zoom-controls" id="zoomControls">
+  <button class="zoom-btn" onclick="adjustZoom(1)" title="Nagyítás">+</button>
+  <button class="zoom-btn" onclick="adjustZoom(-1)" title="Kicsinyítés">−</button>
+</div>
+
+
+<script>
+// LIGHTBOX
+let lightboxImages=[];
+let lightboxIndex=0;
+
+function openLightbox(src, allImages, index){
+  lightboxImages=allImages||[src];
+  lightboxIndex=index||0;
+  document.getElementById('lightboxImg').src=lightboxImages[lightboxIndex];
+  updateLightboxCounter();
+  document.getElementById('lightbox').classList.add('show');
+  document.body.style.overflow='hidden';
+}
+
+function closeLightbox(){
+  document.getElementById('lightbox').classList.remove('show');
+  document.body.style.overflow='';
+}
+
+function lightboxNav(dir){
+  lightboxIndex=(lightboxIndex+dir+lightboxImages.length)%lightboxImages.length;
+  document.getElementById('lightboxImg').src=lightboxImages[lightboxIndex];
+  updateLightboxCounter();
+}
+
+function updateLightboxCounter(){
+  const el=document.getElementById('lightboxCounter');
+  if(lightboxImages.length>1){
+    el.textContent=(lightboxIndex+1)+' / '+lightboxImages.length;
+  } else {
+    el.textContent='';
+  }
+}
+
+// Close lightbox with Escape key
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeLightbox();
+  if(e.key==='ArrowLeft') lightboxNav(-1);
+  if(e.key==='ArrowRight') lightboxNav(1);
+});
+
+// ZOOM
+let currentZoom=1;
+const ZOOM_STEP=0.2;
+const ZOOM_MIN=0.6;
+const ZOOM_MAX=2.5;
+
+function adjustZoom(dir){
+  currentZoom=Math.min(ZOOM_MAX,Math.max(ZOOM_MIN,currentZoom+(dir*ZOOM_STEP)));
+  const cardW=Math.round(140*currentZoom);
+  const cardH=Math.round(240*currentZoom);
+  document.documentElement.style.setProperty('--card-w',cardW+'px');
+  document.documentElement.style.setProperty('--card-h',cardH+'px');
+}
+
+// Show/hide zoom controls based on active screen
+const screenObserver=new MutationObserver(()=>{
+  const resultActive=document.getElementById('screen-result')?.classList.contains('active');
+  const zc=document.getElementById('zoomControls');
+  if(zc) zc.style.display=resultActive?'flex':'none';
+});
+document.querySelectorAll('.screen').forEach(s=>screenObserver.observe(s,{attributes:true,attributeFilter:['class']}));
 </script>
 
 </body>
