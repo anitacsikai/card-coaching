@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
-<title>Card Coaching – Kártyákkal másként</title>
-<link rel="manifest" href="manifest.json">
+<title>DEMO – Card Coaching – Kártyákkal másként</title>
+
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -322,9 +322,12 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
 #screen-result .zoom-controls{display:flex;}
 .zoom-controls{display:none;}
 </style>
+<style>body{padding-top:84px;}.demo-bar{position:fixed;top:0;left:0;right:0;z-index:99999;background:#6D3A6E;color:#fff;font-family:'Montserrat',sans-serif;font-size:0.95rem;padding:0.7rem 0.8rem;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center;line-height:1.3;}.demo-bar .demo-sub{font-size:0.75rem;opacity:0.9;}.demo-bar a{font-size:0.85rem;padding:6px 16px !important;background:#fff;color:#6D3A6E;padding:3px 12px;border-radius:50px;text-decoration:none;font-weight:700;white-space:nowrap;}</style>
 </head>
 <body>
+<script>document.addEventListener('error',function(e){var t=e.target;if(!t||t.tagName!=='IMG')return;var src=t.getAttribute('src')||'';var m=src.match(/^(.*)\.(jpg|png|jpeg|webp)$/i);if(!m)return;var ex=['.jpg','.png','.jpeg','.JPG','.PNG','.webp'];var n=(t._n||0);if(n<ex.length){t._n=n+1;if(ex[n].toLowerCase()===('.'+m[2]).toLowerCase()&&n<ex.length-1&&t._n===1&&false){}t.src=m[1]+ex[n];e.stopPropagation();}},true);</script>
 
+<div class="demo-bar"><span><b>DEMÓ VERZIÓ</b><br><span class="demo-sub">Csökkentett képminőség és lapszám: paklinként 5 lap, 3 kirakás. A teljes alkalmazásban sokkal több van.</span></span><a href="https://cardcoaching.hu/kurzus/digitalis-coaching-kartyak/?v=e3fb3fca2abf" target="_blank" rel="noopener">Teljes verzió →</a></div>
 <!-- PASSWORD GATE -->
 <div id="passwordGate">
   <div class="pw-box">
@@ -372,9 +375,9 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
   </div>
   <div class="section-header"><div class="section-title">Válassz paklit</div></div>
   <div class="decks-grid">
-    <div class="deck-card" onclick="selectDeck('noi',this)"><span class="deck-icon">♀️</span><div class="deck-name">Női</div><div class="deck-count">90 kártya</div></div>
-    <div class="deck-card" onclick="selectDeck('ferfi',this)"><span class="deck-icon">♂️</span><div class="deck-name">Férfi</div><div class="deck-count">90 kártya</div></div>
-    <div class="deck-card" onclick="selectDeck('eroforrás',this)"><span class="deck-icon">✨</span><div class="deck-name">Erőforrás</div><div class="deck-count">72 kártya</div></div>
+    <div class="deck-card" onclick="selectDeck('noi',this)"><span class="deck-icon">♀️</span><div class="deck-name">Női</div><div class="deck-count">5 kártya</div></div>
+    <div class="deck-card" onclick="selectDeck('ferfi',this)"><span class="deck-icon">♂️</span><div class="deck-name">Férfi</div><div class="deck-count">5 kártya</div></div>
+    <div class="deck-card" onclick="selectDeck('eroforrás',this)"><span class="deck-icon">✨</span><div class="deck-name">Erőforrás</div><div class="deck-count">5 kártya</div></div>
     <div class="deck-card" onclick="selectDeck('vegyes',this)"><span class="deck-icon">🎴</span><div class="deck-name">Vegyes</div><div class="deck-count">mindhárom pakliból</div></div>
   </div>
 </div>
@@ -573,7 +576,7 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
       <div class="builder-section-title">Sorok és paklik</div>
       <div class="builder-row">
         <span class="builder-label">Hány sor legyen?</span>
-        <input class="builder-input" type="number" id="customRowCount" min="1" max="6" value="2" oninput="updateRowBuilder()">
+        <input class="builder-input" type="number" id="customRowCount" min="1" max="3" value="2" oninput="updateRowBuilder()">
       </div>
       <div class="rows-builder" id="rowsBuilder"></div>
     </div>
@@ -601,10 +604,10 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
 </div>
 
 <script>
-const BASE_URL='https://raw.githubusercontent.com/anitacsikai/card-coaching/main/';
-const DECK_COUNT_NOI=90;
-const DECK_COUNT_FERFI=90;
-const DECK_COUNT_EROFORRÁS=72;
+const BASE_URL='./';
+const DECK_COUNT_NOI=5;
+const DECK_COUNT_FERFI=5;
+const DECK_COUNT_EROFORRÁS=5;
 
 const SPREADS_OLD=[
   {id:'onismeret',name:'Önismereti tükör',desc:'Látva és vakon - mit mutat a tudatos és a tudattalan?',multi:true,positions:[{},{},{},{},{},{},{},{},{}]},
@@ -745,12 +748,7 @@ let lastResultTitle='';
 
 function shuffle(arr){return [...arr].sort(()=>Math.random()-0.5);}
 
-function getExt(deck,i){
-  if(deck==='noi'){if(i===13||i===15||i===23||i>=65)return '.jpg';return '.png';}
-  if(deck==='ferfi')return '.jpg';
-  if(deck==='eroforrás')return '.jpg';
-  return '.png';
-}
+function getExt(deck,i){return '.jpg';}
 
 function getDeckCards(deck,mix){
   if(deck==='vegyes'){
@@ -890,7 +888,7 @@ function confirmDraw(){
 // SPREADS
 function buildSpreadsGrid(){
   const grid=document.getElementById('spreadsGrid');grid.innerHTML='';
-  const allSpreads=[...SPREADS_NEW,...SPREADS_OLD];
+  const allSpreads=[...SPREADS_NEW,...SPREADS_OLD].slice(0,3);
   allSpreads.forEach(s=>{
     const div=document.createElement('div');
     div.className='spread-card'+(s.id==='napi'?' featured':'');
@@ -1109,7 +1107,7 @@ function updateRowBuilder(){
   for(let i=0;i<n;i++){
     const row=document.createElement('div');row.className='row-config';
     const selDeck=currentDecks[i]||currentDeckKey;
-    row.innerHTML=`<span class="row-config-label">Sor ${i+1}:</span><input class="builder-input" type="number" min="1" max="8" value="${currentVals[i]||2}"> <span style="font-size:0.8rem;color:var(--gray)">lap</span>
+    row.innerHTML=`<span class="row-config-label">Sor ${i+1}:</span><input class="builder-input" type="number" min="1" max="5" value="${currentVals[i]||2}"> <span style="font-size:0.8rem;color:var(--gray)">lap</span>
     <div class="deck-pick-btns">
       <button class="deck-pick-btn${selDeck==='noi'?' active':''}" data-deck="noi" onclick="setRowDeck(this,'noi')">♀️</button>
       <button class="deck-pick-btn${selDeck==='ferfi'?' active':''}" data-deck="ferfi" onclick="setRowDeck(this,'ferfi')">♂️</button>
@@ -1627,13 +1625,7 @@ updateRowBuilder();
     <button class="modal-close" onclick="document.getElementById('helpModal').classList.remove('show')">Bezárás</button>
   </div>
 </div>
-<script>
-if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('./sw.js').catch(()=>{});
-  });
-}
-</script>
+
 
 <script>
 const ACCESS_PASSWORDS = ['CardCoaching2026!', 'vendeg'];
@@ -1651,7 +1643,7 @@ function checkPassword(){
 document.getElementById('pwInput').addEventListener('keydown', function(e){
   if(e.key === 'Enter') checkPassword();
 });
-if(localStorage.getItem('cc_access_hu') === 'granted'){
+if(true){
   document.getElementById('passwordGate').classList.add('hidden');
 }
 </script>
@@ -1739,5 +1731,6 @@ const screenObserver=new MutationObserver(()=>{
 document.querySelectorAll('.screen').forEach(s=>screenObserver.observe(s,{attributes:true,attributeFilter:['class']}));
 </script>
 
+<div style="text-align:center;font-family:Montserrat,sans-serif;font-size:0.7rem;color:#8a8a8a;padding:1.2rem 1rem 2rem;line-height:1.5;">&copy; Csikai Anita &ndash; Card Coaching Method&reg;. Minden jog fenntartva. A kártyaképek, kérdések és kirakások másolása, terjesztése és felhasználása a szerző írásos engedélye nélkül tilos.<br>A demóban szereplő képek csökkentett minőségűek.</div>
 </body>
 </html>
