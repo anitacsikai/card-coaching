@@ -282,6 +282,9 @@ body{font-family:'Lato',sans-serif;background:var(--warm-white);color:var(--dark
   .card-question{max-width:100px;font-size:0.78rem;}
 }
 
+@media(max-width:600px){
+  #spreadPickGrid,#multiGrid,#dailyPickGrid{grid-template-columns:repeat(3,1fr)!important;gap:10px!important;}
+}
 /* SPREAD SUMMARY */
 .spread-summary{background:var(--lavender);border-radius:var(--radius-lg);padding:1.2rem 1.5rem;max-width:700px;margin:0.5rem auto;width:calc(100% - 3rem);}
 .spread-summary-title{font-family:'Montserrat',sans-serif;font-weight:600;font-size:0.75rem;letter-spacing:1px;text-transform:uppercase;color:var(--plum);margin-bottom:0.6rem;}
@@ -1651,17 +1654,15 @@ function showMixedResult(){
 
   const layout=document.createElement('div');layout.className='spread-result-layout';
 
-  // Row 1: left | top3 | right
-  const row1=document.createElement('div');row1.className='spread-row';
-  const blocks=[makeCardBlock(items[0],0),makeCardBlock(items[2],2),makeCardBlock(items[3],3),makeCardBlock(items[4],4),makeCardBlock(items[1],1)];
-  blocks.forEach(b=>row1.appendChild(b));
-  layout.appendChild(row1);
-
-  // Row 2: bottom3 centered
-  const row2=document.createElement('div');row2.className='spread-row';row2.style.justifyContent='center';
-  const bottomBlocks=[makeCardBlock(items[5],5),makeCardBlock(items[6],6),makeCardBlock(items[7],7)];
-  bottomBlocks.forEach(b=>row2.appendChild(b));
-  layout.appendChild(row2);
+  const mk=i=>makeCardBlock(items[i],i);
+  const addRow=(idxs)=>{const r=document.createElement('div');r.className='spread-row';r.style.justifyContent='center';idxs.forEach(i=>r.appendChild(mk(i)));layout.appendChild(r);};
+  if(window.matchMedia('(max-width:600px)').matches){
+    // Telefon: Jelen allapot / akadalyok / segitok / Ahova el szeretnek jutni
+    addRow([0]);addRow([2,3,4]);addRow([5,6,7]);addRow([1]);
+  } else {
+    // Gep: left | top3 | right, majd bottom3 kozepen
+    addRow([0,2,3,4,1]);addRow([5,6,7]);
+  }
 
   area.appendChild(layout);
 
@@ -1691,7 +1692,7 @@ function showMixedResult(){
   }
 
   appendClosingReflection();
-  const allBlocks=[...blocks,...bottomBlocks];
+  const allBlocks=[...layout.querySelectorAll(".card-block")];
   enableDragDrop(allBlocks);
   goTo('screen-result');
 }
